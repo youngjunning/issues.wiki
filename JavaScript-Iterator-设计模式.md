@@ -63,3 +63,62 @@ compareArray([1, 2], [1, 2, 3]); // false
 ```
 
 ## 外部迭代器
+
+外部迭代器必须显式地请求才会迭代下一个元素。
+
+外部迭代器虽然增加了使用上的一些麻烦，但是它的灵活性却正是我们需要的。我们可以人为的控制迭代的过程和顺序。
+
+```js
+var Iterator = function( obj ){
+  var current = 0;
+  var next = function(){
+    current += 1;
+  };
+  var isDone = function(){
+    return current >= obj.length;
+  };
+  var getCurrItem = function(){
+    return obj[ current ];
+  };
+  return {
+     next: next,
+     isDone: isDone,
+     getCurrItem: getCurrItem
+  }
+};
+```
+
+## 迭代对象
+
+使用ES6迭代器后发现，`for ... of` 能够遍历的迭代器对象，如: 数组，类数组，Set，Map，arguments等对象它们有一个共同的特性，就是它们都有一个length数组，可以实现对对象用下标进行访问。
+
+因此，要实现对普通对象的的迭代，我们可以参考jQuery的实现如下做：
+
+```js
+var isArraylike = function(obj) {
+    return Object.prototype.toString.call(obj) === [object Array];
+}
+$ = {
+    each: function(obj, fn) {
+        var isArray = isArraylike(obj); // 判断对象是否为数组
+
+        if (isArray) {
+            for (var i = 0, len = obj.length ; i < len; i++ ) {
+                if (fn.call(obj[i], i, obj[i]) === false) {
+                    break;
+                }
+            }
+        } else {
+            for (i in obj) {
+                if (fn.call(obj[i], i, obj[i]) === false) {
+                    break;
+                }
+            }
+        }
+    }
+}; 
+```
+
+## 总结
+
+迭代器模式是一种相对简单的模式，简单到很多时候我们都不认为它是一种设计模式。目前的绝大部分语言都内置了迭代器。

@@ -119,6 +119,30 @@ $ = {
 }; 
 ```
 
+## 利用外部迭代器实现分页算法
+
+```js
+class Iterator {
+  constructor(arr, limit) {
+    this.arr = arr
+    this.limit = limit
+    this.currentIndex = 0
+  }
+
+  next() {
+    let result = []
+    if (this.currentIndex + this.limit <= this.arr.length) {
+      result = this.arr.slice(this.currentIndex, this.currentIndex + this.limit)
+    } else if (this.currentIndex < this.arr.length) {
+      result = this.arr.slice(this.currentIndex, this.arr.length)
+    }
+    this.currentIndex += this.limit
+    return result
+  }
+}
+export default Iterator
+```
+
 ## 总结
 
 迭代器模式是一种相对简单的模式，简单到很多时候我们都不认为它是一种设计模式。目前的绝大部分语言都内置了迭代器。
